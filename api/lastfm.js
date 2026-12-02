@@ -26,7 +26,14 @@ module.exports = async function handler(req, res) {
     ]);
 
     if (!recentRes.ok) {
-      return res.status(502).json({ configured: true, error: "Falha ao consultar o Last.fm." });
+      const errData = await recentRes.json().catch(() => null);
+      return res.status(200).json({
+        configured: true,
+        track: null,
+        topTracks: [],
+        lastfmStatus: recentRes.status,
+        lastfmMessage: errData?.message || "Sem detalhes adicionais do Last.fm."
+      });
     }
 
     const recentData = await recentRes.json();

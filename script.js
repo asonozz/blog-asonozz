@@ -262,25 +262,6 @@ function formatInlineMarkdown(raw = "") {
 
   let working = String(raw);
 
-  working = working.replace(/\u0060([^\u0060\n]+)\u0060/g, (_, code) => {
-    return stash(`<code>${escapeHtml(code)}</code>`);
-  });
-
-  working = working.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (match, label, url) => {
-    const safeUrl = sanitizeExternalUrl(url);
-    if (!safeUrl) return match;
-    return stash(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`);
-  });
-
-  working = escapeHtml(working);
-
-  working = working.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  working = working.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-
-  working = working.replace(/@@MDTOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
-  return working;
-
-
 function formatPostContent(content = "") {
   const codeBlocks = [];
   const normalized = String(content).replace(/\r\n/g, "\n");

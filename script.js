@@ -116,9 +116,31 @@ function getVoterId() {
 }
 
 function sanitizeExternalUrl(url = "") {
-  const trimmed = String(url || "").trim();
+  let trimmed = String(url || "").trim();
+  if (!trimmed) return "";
+
+  const spotifyUri = trimmed.match(/^spotify:(track|album|playlist|episode|show):([a-zA-Z0-9]+)/i);
+  if (spotifyUri) {
+    return `https://open.spotify.com/${spotifyUri[1].toLowerCase()}/${spotifyUri[2]}`;
+  }
+
+  if (/^(www\.|open\.spotify\.com|spotify\.link|youtu\.be|youtube\.com|music\.youtube\.com)/i.test(trimmed)) {
+    trimmed = "https://" + trimmed;
+  }
+
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return "";
+}
+
+function getSpotifyEmbedUrl(url = "") {
+  const safe = sanitizeExternalUrl(url);
+  if (!safe) return "";
+  const match = safe.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/i);
+  if (!match) return "";
+  const type = match[1].toLowerCase();
+  const id = match[2];
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  return `https://open.spotify.com/embed/${type}/${id}?utm_source=generator${isDark ? "&theme=0" : ""}`;
 }
 
 function getLocalTodayIso() {
@@ -219,6 +241,16 @@ function formatInlineMarkdown(raw = "") {
     return stash(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`);
   });
 
+  working = working.replace(/(https?:\/\/[^\s<]+)/g, rawUrl => {
+    const cleanUrl = rawUrl.replace(/[.,;!?)]+$/, "");
+    const trailing = rawUrl.slice(cleanUrl.length);
+    const safeUrl = sanitizeExternalUrl(cleanUrl);
+    if (!safeUrl) return rawUrl;
+    const isSpotify = /open\.spotify\.com|spotify\.link/i.test(safeUrl);
+    const label = isSpotify ? "♪ Abrir no Spotify ↗" : cleanUrl;
+    return stash(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`) + trailing;
+  });
+
   working = escapeHtml(working);
 
   working = working.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
@@ -227,6 +259,27 @@ function formatInlineMarkdown(raw = "") {
   working = working.replace(/@@MDTOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
   return working;
 }
+
+  let working = String(raw);
+
+  working = working.replace(/\u0060([^\u0060\n]+)\u0060/g, (_, code) => {
+    return stash(`<code>${escapeHtml(code)}</code>`);
+  });
+
+  working = working.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (match, label, url) => {
+    const safeUrl = sanitizeExternalUrl(url);
+    if (!safeUrl) return match;
+    return stash(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`);
+  });
+
+  working = escapeHtml(working);
+
+  working = working.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+  working = working.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+  working = working.replace(/@@MDTOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
+  return working;
+
 
 function formatPostContent(content = "") {
   const codeBlocks = [];
@@ -1192,7 +1245,9 @@ function renderPosts() {
       const approvedCount = state.comments.filter(c => c.postId === post.id && c.approved).length;
       const countText = approvedCount === 1 ? "1 bilhetinho" : `${approvedCount} bilhetinhos`;
       const reactionCount = getReactionCount(post.id);
-      const hasExtras = Boolean(post.mood || post.song);
+      const safeSongUrl = sanitizeExternalUrl(post.songUrl);
+      const songLabel = post.song || (safeSongUrl ? "Ouvir no Spotify" : "");
+      const hasExtras = Boolean(post.mood || songLabel);
 
       return `
         <article class="post-card ${post.pinned ? "is-pinned" : ""} ${post.draft ? "is-draft" : ""}" data-post-id="${escapeHtml(post.id)}">
@@ -1211,7 +1266,11 @@ function renderPosts() {
             ${hasExtras ? `
               <div class="post-card-extras">
                 ${post.mood ? `<span class="mood-pill">⋆ ${escapeHtml(post.mood)}</span>` : ""}
-                ${post.song ? `<span class="song-pill">♪ ${escapeHtml(post.song)}</span>` : ""}
+                ${songLabel ? (
+                  safeSongUrl
+                    ? `<a class="song-pill" href="${escapeHtml(safeSongUrl)}" target="_blank" rel="noopener noreferrer">♪ ${escapeHtml(songLabel)} ↗</a>`
+                    : `<span class="song-pill">♪ ${escapeHtml(songLabel)}</span>`
+                ) : ""}
               </div>
             ` : ""}
             <div class="post-card-footer">
@@ -1227,9 +1286,12 @@ function renderPosts() {
     })
     .join("");
 
-  container.querySelectorAll(".post-card").forEach(card => {
-    card.addEventListener("click", () => openPostDetail(card.dataset.postId));
-  });
+    container.querySelectorAll(".post-card").forEach(card => {
+      card.addEventListener("click", e => {
+        if (e.target.closest("a")) return;
+        openPostDetail(card.dataset.postId);
+      });
+    });
 
   renderCoverStats();
 }
@@ -1387,7 +1449,9 @@ function openPostDetail(postId, shouldSwitch = true) {
   }
 
   const safeSongUrl = sanitizeExternalUrl(post.songUrl);
-  const hasMoodOrSong = Boolean(post.mood || post.song);
+  const spotifyEmbedUrl = getSpotifyEmbedUrl(post.songUrl);
+  const songLabel = post.song || (safeSongUrl ? "Ouvir trilha do texto" : "");
+  const hasMoodOrSong = Boolean(post.mood || songLabel);
   const reactionCount = getReactionCount(post.id);
   const reacted = hasReactedToPost(post.id);
 
@@ -1406,11 +1470,30 @@ function openPostDetail(postId, shouldSwitch = true) {
     ${hasMoodOrSong ? `
       <div class="post-mood-strip">
         ${post.mood ? `<span class="mood-pill">⋆ clima: ${escapeHtml(post.mood)}</span>` : ""}
-        ${post.song ? (
+        ${songLabel ? (
           safeSongUrl
-            ? `<a class="song-pill" href="${escapeHtml(safeSongUrl)}" target="_blank" rel="noopener noreferrer">♪ ${escapeHtml(post.song)} ↗</a>`
-            : `<span class="song-pill">♪ ${escapeHtml(post.song)}</span>`
+            ? `<a class="song-pill" href="${escapeHtml(safeSongUrl)}" target="_blank" rel="noopener noreferrer">♪ ${escapeHtml(songLabel)} ↗</a>`
+            : `<span class="song-pill">♪ ${escapeHtml(songLabel)}</span>`
         ) : ""}
+      </div>
+    ` : ""}
+
+    ${spotifyEmbedUrl ? `
+      <div class="post-spotify-card">
+        <div class="post-spotify-head">
+          <span class="post-spotify-kicker">⋆ trilha desta página</span>
+          <a class="text-link" href="${escapeHtml(safeSongUrl)}" target="_blank" rel="noopener noreferrer">abrir no Spotify ↗</a>
+        </div>
+        <iframe
+          class="post-spotify-embed"
+          src="${escapeHtml(spotifyEmbedUrl)}"
+          width="100%"
+          height="152"
+          frameborder="0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          title="Player do Spotify">
+        </iframe>
       </div>
     ` : ""}
 

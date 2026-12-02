@@ -3166,3 +3166,74 @@ body.is-owner .owner-only-flex {
   color: #fff;
   border-color: var(--crimson);
 }
+
+/* =========================================================
+   PLAYER SPOTIFY NOS POSTS & REFINO DE LAYOUT
+   ========================================================= */
+   .post-spotify-card {
+    margin: 0 0 24px;
+    padding: 12px 14px 14px;
+    border-radius: 16px;
+    border: 1px dashed color-mix(in srgb, var(--crimson) 38%, var(--border));
+    background: var(--surface-subtle);
+  }
+  
+  .post-spotify-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  
+  .post-spotify-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  
+  .post-spotify-embed {
+    display: block;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+  }
+  
+  /* Mais respiro e hierarquia visual nos cards e na leitura */
+  .page-layout {
+    gap: 32px;
+  }
+  
+  .posts-feed {
+    gap: 22px;
+  }
+  
+  .post-card {
+    border-radius: 18px;
+    transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  }
+  
+  .post-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
+  }
+  
+  .post-detail {
+    padding: clamp(22px, 3.5vw, 40px);
+    border-radius: 20px;
+  }
+  
+  .post-body {
+    font-size: 1.04rem;
+    line-height: 1.82;
+    letter-spacing: 0.005em;
+  }
+  
+  .post-body p + p {
+    margin-top: 1.15em;
+  }
+  
+  .sidebar .paper-card {
+    border-radius: 18px;
+  }

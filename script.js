@@ -259,9 +259,6 @@ function formatInlineMarkdown(raw = "") {
   working = working.replace(/@@MDTOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || "");
   return working;
 }
-
-  let working = String(raw);
-
 function formatPostContent(content = "") {
   const codeBlocks = [];
   const normalized = String(content).replace(/\r\n/g, "\n");

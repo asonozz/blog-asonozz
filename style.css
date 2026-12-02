@@ -3238,503 +3238,503 @@ body.is-owner .owner-only-flex {
     border-radius: 18px;
   }
 
-  /* =========================================================
+/* =========================================================
    OTIMIZAÇÃO COMPLETA PARA MOBILE
    ========================================================= */
-html,
-body {
-  overflow-x: clip;
-}
-
-.main-column,
-.sidebar,
-.post-card,
-.post-detail,
-.paper-card {
-  min-width: 0;
-}
-
-.post-body,
-.post-excerpt,
-.comment-body,
-.status-postit-text {
-  overflow-wrap: anywhere;
-}
-
-/* Tablet e telas médias */
-@media (max-width: 960px) {
-  .page-layout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .sidebar {
-    position: static;
-    top: auto;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    align-items: start;
-  }
-
-  .profile-card {
-    grid-column: 1 / -1;
-  }
-
-  .focus-toggle-btn {
-    display: none;
-  }
-}
-
-/* Celulares */
-@media (max-width: 680px) {
-  .container {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  /* Evita zoom automático no iOS ao focar inputs */
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="url"],
-  input[type="search"],
-  input[type="date"],
-  select,
-  textarea {
-    font-size: 16px;
-  }
-
-  /* Barra do dono compacta */
-  .owner-bar-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .owner-bar-left {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 0.82rem;
-  }
-
-  /* Cabeçalho e menu mobile */
-  .header-inner {
-    min-height: 60px;
-    gap: 8px;
-  }
-
-  .brand-name {
-    font-size: 1.25rem;
-  }
-
-  .header-actions {
-    gap: 6px;
-  }
-
-  #newPostBtn {
-    padding: 7px 11px;
-    font-size: 0.82rem;
-  }
-
-  .mobile-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px 16px 16px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-  }
-
-  .mobile-nav[hidden] {
-    display: none;
-  }
-
-  .mobile-nav .nav-link {
-    justify-content: center;
-    text-align: center;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface-subtle);
-    font-size: 0.92rem;
-  }
-
-  .mobile-nav .nav-link.active {
-    border-color: var(--crimson);
-    background: color-mix(in srgb, var(--crimson) 12%, transparent);
-    color: var(--crimson);
-  }
-
-  .mobile-nav .nav-link:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  /* Capa inicial adaptada à altura real do celular */
-  .site-cover {
-    min-height: calc(100svh - 60px);
-    padding: 24px 0 28px;
-  }
-
-  .cover-inner {
-    gap: 22px;
-  }
-
-  .cover-top-meta {
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 0.74rem;
-  }
-
-  .cover-split {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .cover-title {
-    font-size: clamp(2.8rem, 15vw, 4rem);
-    line-height: 0.98;
-  }
-
-  .cover-tagline {
-    font-size: 0.98rem;
-    line-height: 1.55;
-  }
-
-  .cover-cta-row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .cover-cta-row .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* Polaroids da capa em faixa horizontal limpa */
-  .cover-polaroids {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 6px 2px 10px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .cover-polaroids::-webkit-scrollbar {
-    display: none;
-  }
-
-  .cover-polaroid {
-    position: static;
-    transform: none !important;
-    flex: 0 0 152px;
-    scroll-snap-align: start;
-  }
-
-  .cover-polaroid img {
-    height: 132px;
-  }
-
-  .cover-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .cover-stats {
-    font-size: 0.82rem;
-    flex-wrap: wrap;
-  }
-
-  /* Cabeçalhos de seção e toolbar */
-  .section-header-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .section-header-row > .btn,
-  .archive-actions {
-    width: 100%;
-  }
-
-  .archive-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-
-  .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .search-box {
-    width: 100%;
-  }
-
-  /* Filtros deslizáveis com o dedo (sem empilhar várias linhas) */
-  .category-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    margin-right: -16px;
-    padding-right: 16px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .category-filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .category-filters .pill {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    padding: 7px 13px;
-  }
-
-  /* Feed e cards */
-  .post-card-body {
-    padding: 16px;
-  }
-
-  .post-title {
-    font-size: 1.32rem;
-    line-height: 1.25;
-  }
-
-  .post-card-footer {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* Página de leitura do post */
-  .post-top-bar {
-    margin-bottom: 12px;
-  }
-
-  .post-detail {
-    padding: 18px 16px;
-    border-radius: 16px;
-  }
-
-  .post-detail-title {
-    font-size: clamp(1.65rem, 7vw, 2.15rem);
-    line-height: 1.18;
-  }
-
-  .post-body {
-    font-size: 0.99rem;
-    line-height: 1.78;
-  }
-
-  .post-code-block {
-    padding: 12px 14px;
-    font-size: 0.8rem;
-  }
-
-  .post-spotify-card {
-    padding: 10px 10px 12px;
-  }
-
-  .post-reaction-bar,
-  .post-share-bar {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-    gap: 10px;
-  }
-
-  .reaction-btn {
-    justify-content: center;
-    width: 100%;
-  }
-
-  .post-share-buttons {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .post-share-buttons .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .post-detail-actions {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .post-detail-actions .btn {
-    flex: 1 1 calc(50% - 8px);
-    justify-content: center;
-  }
-
-  /* Anterior / Próximo empilhado */
-  .post-prev-next {
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .prev-next-spacer {
-    display: none;
-  }
-
-  /* Mural, Arquivo, Devaneios e Comentários */
-  .mural-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .mural-item {
-    padding: 8px 8px 12px;
-  }
-
-  .mural-caption {
-    font-size: 0.82rem;
-  }
-
-  .projects-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .archive-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 12px 14px;
-  }
-
-  .form-row {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .comment-form-footer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .comment-form-footer .btn {
-    width: 100%;
-  }
-
-  /* Barra lateral em 1 coluna */
-  .sidebar {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .social-links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .social-link {
-    text-align: center;
-    justify-content: center;
-  }
-
-  /* Modais estilo folha inferior no celular */
-  .modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .modal-box,
-  .story-modal-box {
-    width: 100%;
-    max-width: 100%;
-    max-height: 92dvh;
-    border-radius: 20px 20px 0 0;
-    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
-    overflow-y: auto;
-  }
-
-  .md-toolbar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .md-toolbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .md-btn {
-    flex: 0 0 auto;
-    padding: 6px 12px;
-  }
-
-  .story-control-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .story-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .story-actions .btn,
-  .modal-footer .btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .modal-footer {
-    flex-direction: column-reverse;
-    gap: 8px;
-  }
-
-  /* Lightbox */
-  .lightbox-box {
-    max-width: 94vw;
-    padding: 12px;
-  }
-
-  .lightbox-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  /* Rodapé e botão voltar ao topo */
-  .footer-brand-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
-    gap: 6px 10px;
-  }
-
-  .back-to-top-btn {
-    right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    width: 40px;
-    height: 40px;
-  }
-}
-
-/* Telas bem estreitas (ex.: iPhone SE / 360px) */
-@media (max-width: 390px) {
-  .mural-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .post-share-buttons {
-    grid-template-columns: 1fr;
-  }
-}
+   html,
+   body {
+     overflow-x: clip;
+   }
+   
+   .main-column,
+   .sidebar,
+   .post-card,
+   .post-detail,
+   .paper-card {
+     min-width: 0;
+   }
+   
+   .post-body,
+   .post-excerpt,
+   .comment-body,
+   .status-postit-text {
+     overflow-wrap: anywhere;
+   }
+   
+   /* Tablet e telas médias */
+   @media (max-width: 960px) {
+     .page-layout {
+       grid-template-columns: 1fr;
+       gap: 24px;
+     }
+   
+     .sidebar {
+       position: static;
+       top: auto;
+       display: grid;
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+       gap: 16px;
+       align-items: start;
+     }
+   
+     .profile-card {
+       grid-column: 1 / -1;
+     }
+   
+     .focus-toggle-btn {
+       display: none;
+     }
+   }
+   
+   /* Celulares */
+   @media (max-width: 680px) {
+     .container {
+       padding-left: 16px;
+       padding-right: 16px;
+     }
+   
+     /* Evita zoom automático no iOS ao focar inputs */
+     input[type="text"],
+     input[type="email"],
+     input[type="password"],
+     input[type="url"],
+     input[type="search"],
+     input[type="date"],
+     select,
+     textarea {
+       font-size: 16px;
+     }
+   
+     /* Barra do dono compacta */
+     .owner-bar-inner {
+       flex-direction: column;
+       align-items: stretch;
+       gap: 8px;
+       padding-top: 8px;
+       padding-bottom: 8px;
+     }
+   
+     .owner-bar-left {
+       justify-content: space-between;
+       flex-wrap: wrap;
+       gap: 6px;
+       font-size: 0.82rem;
+     }
+   
+     /* Cabeçalho e menu mobile */
+     .header-inner {
+       min-height: 60px;
+       gap: 8px;
+     }
+   
+     .brand-name {
+       font-size: 1.25rem;
+     }
+   
+     .header-actions {
+       gap: 6px;
+     }
+   
+     #newPostBtn {
+       padding: 7px 11px;
+       font-size: 0.82rem;
+     }
+   
+     .mobile-nav {
+       display: grid;
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+       gap: 8px;
+       padding: 12px 16px 16px;
+       border-top: 1px solid var(--border);
+       background: var(--surface);
+     }
+   
+     .mobile-nav[hidden] {
+       display: none;
+     }
+   
+     .mobile-nav .nav-link {
+       justify-content: center;
+       text-align: center;
+       padding: 10px 12px;
+       border-radius: 12px;
+       border: 1px solid var(--border);
+       background: var(--surface-subtle);
+       font-size: 0.92rem;
+     }
+   
+     .mobile-nav .nav-link.active {
+       border-color: var(--crimson);
+       background: color-mix(in srgb, var(--crimson) 12%, transparent);
+       color: var(--crimson);
+     }
+   
+     .mobile-nav .nav-link:last-child:nth-child(odd) {
+       grid-column: 1 / -1;
+     }
+   
+     /* Capa inicial adaptada à altura real do celular */
+     .site-cover {
+       min-height: calc(100svh - 60px);
+       padding: 24px 0 28px;
+     }
+   
+     .cover-inner {
+       gap: 22px;
+     }
+   
+     .cover-top-meta {
+       flex-wrap: wrap;
+       gap: 6px;
+       font-size: 0.74rem;
+     }
+   
+     .cover-split {
+       grid-template-columns: 1fr;
+       gap: 22px;
+     }
+   
+     .cover-title {
+       font-size: clamp(2.8rem, 15vw, 4rem);
+       line-height: 0.98;
+     }
+   
+     .cover-tagline {
+       font-size: 0.98rem;
+       line-height: 1.55;
+     }
+   
+     .cover-cta-row {
+       display: grid;
+       grid-template-columns: 1fr;
+       gap: 10px;
+     }
+   
+     .cover-cta-row .btn {
+       width: 100%;
+       justify-content: center;
+     }
+   
+     /* Polaroids da capa em faixa horizontal limpa */
+     .cover-polaroids {
+       display: flex;
+       gap: 12px;
+       overflow-x: auto;
+       padding: 6px 2px 10px;
+       scroll-snap-type: x mandatory;
+       -webkit-overflow-scrolling: touch;
+       scrollbar-width: none;
+     }
+   
+     .cover-polaroids::-webkit-scrollbar {
+       display: none;
+     }
+   
+     .cover-polaroid {
+       position: static;
+       transform: none !important;
+       flex: 0 0 152px;
+       scroll-snap-align: start;
+     }
+   
+     .cover-polaroid img {
+       height: 132px;
+     }
+   
+     .cover-bottom {
+       flex-direction: column;
+       align-items: flex-start;
+       gap: 14px;
+     }
+   
+     .cover-stats {
+       font-size: 0.82rem;
+       flex-wrap: wrap;
+     }
+   
+     /* Cabeçalhos de seção e toolbar */
+     .section-header-row {
+       flex-direction: column;
+       align-items: flex-start;
+       gap: 12px;
+     }
+   
+     .section-header-row > .btn,
+     .archive-actions {
+       width: 100%;
+     }
+   
+     .archive-actions {
+       display: grid;
+       grid-template-columns: 1fr auto;
+     }
+   
+     .toolbar {
+       flex-direction: column;
+       align-items: stretch;
+       gap: 10px;
+     }
+   
+     .search-box {
+       width: 100%;
+     }
+   
+     /* Filtros deslizáveis com o dedo (sem empilhar várias linhas) */
+     .category-filters {
+       flex-wrap: nowrap;
+       overflow-x: auto;
+       padding-bottom: 4px;
+       margin-right: -16px;
+       padding-right: 16px;
+       -webkit-overflow-scrolling: touch;
+       scrollbar-width: none;
+     }
+   
+     .category-filters::-webkit-scrollbar {
+       display: none;
+     }
+   
+     .category-filters .pill {
+       flex: 0 0 auto;
+       white-space: nowrap;
+       padding: 7px 13px;
+     }
+   
+     /* Feed e cards */
+     .post-card-body {
+       padding: 16px;
+     }
+   
+     .post-title {
+       font-size: 1.32rem;
+       line-height: 1.25;
+     }
+   
+     .post-card-footer {
+       flex-wrap: wrap;
+       gap: 8px;
+     }
+   
+     /* Página de leitura do post */
+     .post-top-bar {
+       margin-bottom: 12px;
+     }
+   
+     .post-detail {
+       padding: 18px 16px;
+       border-radius: 16px;
+     }
+   
+     .post-detail-title {
+       font-size: clamp(1.65rem, 7vw, 2.15rem);
+       line-height: 1.18;
+     }
+   
+     .post-body {
+       font-size: 0.99rem;
+       line-height: 1.78;
+     }
+   
+     .post-code-block {
+       padding: 12px 14px;
+       font-size: 0.8rem;
+     }
+   
+     .post-spotify-card {
+       padding: 10px 10px 12px;
+     }
+   
+     .post-reaction-bar,
+     .post-share-bar {
+       flex-direction: column;
+       align-items: stretch;
+       text-align: center;
+       gap: 10px;
+     }
+   
+     .reaction-btn {
+       justify-content: center;
+       width: 100%;
+     }
+   
+     .post-share-buttons {
+       display: grid;
+       grid-template-columns: 1fr 1fr;
+       gap: 8px;
+     }
+   
+     .post-share-buttons .btn {
+       width: 100%;
+       justify-content: center;
+     }
+   
+     .post-detail-actions {
+       flex-wrap: wrap;
+       gap: 8px;
+     }
+   
+     .post-detail-actions .btn {
+       flex: 1 1 calc(50% - 8px);
+       justify-content: center;
+     }
+   
+     /* Anterior / Próximo empilhado */
+     .post-prev-next {
+       grid-template-columns: 1fr;
+       gap: 10px;
+     }
+   
+     .prev-next-spacer {
+       display: none;
+     }
+   
+     /* Mural, Arquivo, Devaneios e Comentários */
+     .mural-grid {
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+       gap: 12px;
+     }
+   
+     .mural-item {
+       padding: 8px 8px 12px;
+     }
+   
+     .mural-caption {
+       font-size: 0.82rem;
+     }
+   
+     .projects-grid {
+       grid-template-columns: 1fr;
+     }
+   
+     .archive-item {
+       flex-direction: column;
+       align-items: flex-start;
+       gap: 4px;
+       padding: 12px 14px;
+     }
+   
+     .form-row {
+       grid-template-columns: 1fr;
+       gap: 12px;
+     }
+   
+     .comment-form-footer {
+       flex-direction: column;
+       align-items: stretch;
+       gap: 10px;
+     }
+   
+     .comment-form-footer .btn {
+       width: 100%;
+     }
+   
+     /* Barra lateral em 1 coluna */
+     .sidebar {
+       grid-template-columns: 1fr;
+       gap: 16px;
+     }
+   
+     .social-links {
+       display: grid;
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+       gap: 8px;
+     }
+   
+     .social-link {
+       text-align: center;
+       justify-content: center;
+     }
+   
+     /* Modais estilo folha inferior no celular */
+     .modal-backdrop {
+       align-items: flex-end;
+       padding: 0;
+     }
+   
+     .modal-box,
+     .story-modal-box {
+       width: 100%;
+       max-width: 100%;
+       max-height: 92dvh;
+       border-radius: 20px 20px 0 0;
+       padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+       overflow-y: auto;
+     }
+   
+     .md-toolbar {
+       flex-wrap: nowrap;
+       overflow-x: auto;
+       padding-bottom: 4px;
+       scrollbar-width: none;
+     }
+   
+     .md-toolbar::-webkit-scrollbar {
+       display: none;
+     }
+   
+     .md-btn {
+       flex: 0 0 auto;
+       padding: 6px 12px;
+     }
+   
+     .story-control-row {
+       flex-direction: column;
+       align-items: flex-start;
+       gap: 6px;
+     }
+   
+     .story-actions {
+       display: grid;
+       grid-template-columns: 1fr;
+       gap: 8px;
+     }
+   
+     .story-actions .btn,
+     .modal-footer .btn {
+       width: 100%;
+       justify-content: center;
+     }
+   
+     .modal-footer {
+       flex-direction: column-reverse;
+       gap: 8px;
+     }
+   
+     /* Lightbox */
+     .lightbox-box {
+       max-width: 94vw;
+       padding: 12px;
+     }
+   
+     .lightbox-meta {
+       flex-direction: column;
+       align-items: flex-start;
+       gap: 10px;
+     }
+   
+     /* Rodapé e botão voltar ao topo */
+     .footer-brand-row {
+       flex-wrap: wrap;
+       justify-content: center;
+       text-align: center;
+       gap: 6px 10px;
+     }
+   
+     .back-to-top-btn {
+       right: 14px;
+       bottom: calc(16px + env(safe-area-inset-bottom));
+       width: 40px;
+       height: 40px;
+     }
+   }
+   
+   /* Telas bem estreitas (ex.: iPhone SE / 360px) */
+   @media (max-width: 390px) {
+     .mural-grid {
+       grid-template-columns: 1fr;
+     }
+   
+     .post-share-buttons {
+       grid-template-columns: 1fr;
+     }
+   }

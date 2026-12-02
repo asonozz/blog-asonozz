@@ -1,7 +1,7 @@
 /* Fontes locais do DaFont (coloque dentro da pasta /fonts quando baixar) */
 @font-face {
   font-family: "Christmas Calligraphy";
-  src: url("./fonts/christmas-calligraphy.ttf") format("truetype");
+  src: url("./Christmas Calligraphy.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -9,7 +9,7 @@
 
 @font-face {
   font-family: "Coolvetica";
-  src: url("./fonts/Coolvetica.otf") format("opentype");
+  src: url("./Coolvetica Rg It.otf") format("opentype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;

@@ -609,7 +609,7 @@ function renderWeeklyTopTracks() {
             <span class="weekly-track-name">${escapeHtml(item.name)}</span>
             <span class="weekly-track-artist">${escapeHtml(item.artist)}</span>
           </span>
-          <span class="weekly-track-plays">${item.playcount}x</span>
+          <span class="weekly-track-plays">${item.playcount ? `${item.playcount}x` : "↗"}</span>
         </a>
       </li>
     `)

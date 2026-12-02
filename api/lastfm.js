@@ -49,25 +49,39 @@ function parseChartlistRows(sectionHtml = "") {
       /chartlist-row--now-scrobbling/i.test(attrs) ||
       /scrobbling now|js-scrobbling-now/i.test(inner);
 
-    const nameCell = inner.match(/<td[^>]*class="[^"]*chartlist-name[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
-    const artistCell = inner.match(/<td[^>]*class="[^"]*chartlist-artist[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
-    const imageCell = inner.match(/<td[^>]*class="[^"]*chartlist-image[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
-    const timeCell = inner.match(/<td[^>]*class="[^"]*chartlist-timestamp[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
-    const countCell = inner.match(/class="[^"]*chartlist-count-bar-value[^"]*"[^>]*>([\s\S]*?)<\/span>/i)?.[1] || "";
+    const nameCell =
+      inner.match(/<(?:td|span)[^>]*class="[^"]*chartlist-name[^"]*"[^>]*>([\s\S]*?)<\/(?:td|span)>/i)?.[1] || "";
+    const artistCell =
+      inner.match(/<(?:td|span)[^>]*class="[^"]*chartlist-artist[^"]*"[^>]*>([\s\S]*?)<\/(?:td|span)>/i)?.[1] || "";
+    const imageCell =
+      inner.match(/<td[^>]*class="[^"]*chartlist-image[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
+    const timeCell =
+      inner.match(/<td[^>]*class="[^"]*chartlist-timestamp[^"]*"[^>]*>([\s\S]*?)<\/td>/i)?.[1] || "";
+    const countCell =
+      inner.match(/class="[^"]*chartlist-count-bar-value[^"]*"[^>]*>([\s\S]*?)<\/span>/i)?.[1] || "";
 
     const trackLinkMatch = nameCell.match(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
-    const name = trackLinkMatch ? stripTags(trackLinkMatch[2]) : stripTags(nameCell);
-    const href = trackLinkMatch ? trackLinkMatch[1] : "";
+    const dataTrackName = inner.match(/data-track-name="([^"]+)"/i)?.[1] || "";
+    const dataArtistName = inner.match(/data-artist-name="([^"]+)"/i)?.[1] || "";
+    const dataTrackUrl = inner.match(/data-track-url="([^"]+)"/i)?.[1] || "";
+
+    const name = decodeEntities(
+      trackLinkMatch ? stripTags(trackLinkMatch[2]) : stripTags(nameCell) || dataTrackName
+    );
+    const artist = decodeEntities(stripTags(artistCell) || dataArtistName);
+    if (!name || !artist) continue;
+
+    const href = (trackLinkMatch ? trackLinkMatch[1] : "") || dataTrackUrl;
     const url = href
       ? href.startsWith("http")
         ? href
         : `https://www.last.fm${href}`
       : "";
 
-    const artist = stripTags(artistCell);
-    if (!name || !artist) continue;
-
-    const imgSrc = imageCell.match(/<img[^>]*src="([^"]+)"/i)?.[1] || "";
+    const imgSrc =
+      imageCell.match(/<img[^>]*src="([^"]+)"/i)?.[1] ||
+      inner.match(/<img[^>]*class="[^"]*cover-art[^"]*"[^>]*src="([^"]+)"/i)?.[1] ||
+      "";
     const cover = normalizeCoverUrl(imgSrc);
     const playedAt = nowPlaying ? null : parseTimestampToUnix(timeCell);
     const playcountMatch = stripTags(countCell).match(/(\d[\d,.]*)/);
@@ -88,42 +102,65 @@ function parseChartlistRows(sectionHtml = "") {
   return rows;
 }
 
-async function fetchFromPublicProfile(username) {
-  const profileUrl = `https://www.last.fm/user/${encodeURIComponent(username)}`;
-  const pageRes = await fetch(profileUrl, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; asonozz-blog/1.0)",
-      "Accept-Language": "en-US,en;q=0.9"
-    }
-  });
+const BROWSER_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9"
+};
 
-  if (!pageRes.ok) {
-    return null;
+async function fetchHtml(url) {
+  try {
+    const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow" });
+    const html = res.ok ? await res.text() : "";
+    return { ok: res.ok, status: res.status, html };
+  } catch {
+    return { ok: false, status: 0, html: "" };
+  }
+}
+
+async function fetchFromPublicProfile(username) {
+  const encodedUser = encodeURIComponent(username);
+  const profileUrl = `https://www.last.fm/user/${encodedUser}`;
+  const recentPartialUrl = `${profileUrl}/partial/recenttracks?ajax=1`;
+  const topPartialUrl = `${profileUrl}/partial/tracks?top_tracks_date_preset=LAST_7_DAYS&ajax=1`;
+
+  const [recentPartial, topPartial] = await Promise.all([
+    fetchHtml(recentPartialUrl),
+    fetchHtml(topPartialUrl)
+  ]);
+
+  let recentRows = parseChartlistRows(recentPartial.html);
+  let topRows = parseChartlistRows(topPartial.html);
+  let profileCheck = null;
+
+  if (!recentRows.length || !topRows.length) {
+    profileCheck = await fetchHtml(profileUrl);
+    if (profileCheck.ok && profileCheck.html) {
+      if (!recentRows.length) {
+        const recentSection =
+          profileCheck.html.match(/<section[^>]*id="recent-tracks-section"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ||
+          profileCheck.html.split(/id="top-tracks"/i)[0] ||
+          profileCheck.html;
+        recentRows = parseChartlistRows(recentSection);
+      }
+      if (!topRows.length) {
+        const topSection =
+          profileCheck.html.match(/<section[^>]*id="top-tracks"[^>]*>([\s\S]*?)<\/section>/i)?.[1] || "";
+        topRows = parseChartlistRows(topSection);
+      }
+    }
   }
 
-  const html = await pageRes.text();
-
-  const recentSection =
-    html.match(/<section[^>]*id="recent-tracks-section"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ||
-    html.split(/id="top-tracks"/i)[0] ||
-    html;
-
-  const recentRows = parseChartlistRows(recentSection);
   const latest = recentRows[0] || null;
+  const topTracks = topRows.slice(0, 5).map(item => ({
+    name: item.name,
+    artist: item.artist,
+    url: item.url || profileUrl,
+    playcount: item.playcount || 1
+  }));
 
-  const topSection =
-    html.match(/<section[^>]*id="top-tracks"[^>]*>([\s\S]*?)<\/section>/i)?.[1] || "";
-
-  const topTracks = parseChartlistRows(topSection)
-    .slice(0, 5)
-    .map(item => ({
-      name: item.name,
-      artist: item.artist,
-      url: item.url || profileUrl,
-      playcount: item.playcount || 1
-    }));
-
-  return {
+  const payload = {
     configured: true,
     profileUrl,
     track: latest
@@ -139,6 +176,18 @@ async function fetchFromPublicProfile(username) {
       : null,
     topTracks
   };
+
+  if (!latest) {
+    payload.debug = {
+      recentPartialStatus: recentPartial.status,
+      recentPartialHasRows: /chartlist-row/i.test(recentPartial.html),
+      topPartialStatus: topPartial.status,
+      profileStatus: profileCheck ? profileCheck.status : null,
+      profileHasRows: profileCheck ? /chartlist-row/i.test(profileCheck.html) : null
+    };
+  }
+
+  return payload;
 }
 
 export default async function handler(req, res) {
@@ -205,11 +254,7 @@ export default async function handler(req, res) {
     }
 
     const fallbackData = await fetchFromPublicProfile(username);
-    if (fallbackData) {
-      return res.status(200).json(fallbackData);
-    }
-
-    return res.status(200).json({ configured: true, profileUrl, track: null, topTracks: [] });
+    return res.status(200).json(fallbackData);
   } catch (err) {
     console.error("Erro em /api/lastfm:", err);
     return res.status(200).json({ configured: true, profileUrl, track: null, topTracks: [] });

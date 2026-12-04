@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
@@ -240,7 +240,7 @@
               <span class="section-kicker">⋆˚࿔ trilha dos últimos 7 dias</span>
               <h3 class="weekly-tracks-title">Mais ouvidas da semana</h3>
             </div>
-            <a class="text-link" href="https://open.spotify.com/user/31vl2dj4sojcoj3i5a4l72erekma" target="_blank" rel="noopener noreferrer">last.fm ↗</a>
+            <a class="text-link" href="https://open.spotify.com/user/31vl2dj4sojcoj3i5a4l72erekma" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
           </div>
           <ol class="weekly-tracks-list" id="weeklyTracksList"></ol>
         </section>
@@ -301,21 +301,26 @@
       </div>
 
       <!-- Post-it de status rápido -->
-      <div class="paper-card compact-card status-postit" id="statusPostitCard" hidden>
-        <div class="card-head-row">
-          <h3 class="card-label">⋆ nota rápida</h3>
+      <div class="paper-card status-postit-card" id="statusPostitCard" hidden>
+        <div class="status-postit-head">
+          <span class="status-postit-kicker">⋆ clima & humor</span>
           <button type="button" class="text-link owner-only" id="editStatusNoteBtn">Editar</button>
         </div>
+      
         <div id="statusNoteView">
+          <div class="status-mood-pills" id="statusMoodPills" hidden></div>
           <p class="status-postit-text" id="statusNoteText"></p>
-          <span class="status-postit-date" id="statusNoteDate"></span>
+          <span class="status-postit-date" id="statusNoteDate" hidden></span>
         </div>
+      
         <form id="statusNoteForm" class="status-note-form" hidden>
-          <textarea id="statusNoteInput" rows="3" maxlength="200" placeholder="O que está passando por aí agora? (ex: jogando, lendo, humor da madrugada...)"></textarea>
+          <input type="text" id="statusWeatherInput" maxlength="40" placeholder="Clima (ex.: chuva fina, noite fria...)">
+          <input type="text" id="statusMoodInput" maxlength="40" placeholder="Humor (ex.: calmo, com sono, inspirado...)">
+          <textarea id="statusNoteInput" rows="2" maxlength="160" placeholder="Pensamento curto ou status livre (opcional)..."></textarea>
           <div class="status-note-actions">
             <button type="button" class="btn btn-outline btn-sm" id="clearStatusNoteBtn">Limpar</button>
             <button type="button" class="btn btn-outline btn-sm" id="cancelStatusNoteBtn">Cancelar</button>
-            <button type="submit" class="btn btn-primary btn-sm">Colar</button>
+            <button type="submit" class="btn btn-primary btn-sm">Salvar</button>
           </div>
         </form>
       </div>
@@ -790,6 +795,6 @@
   <!-- Aviso flutuante (toast) -->
   <div class="site-toast" id="siteToast" role="status" aria-live="polite" hidden></div>
 
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>

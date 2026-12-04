@@ -32,6 +32,8 @@ const DEFAULT_PROFILE = {
   bio: "building things. learning along the way. um pequeno quarto na internet para guardar textos, fotos, tentativas e ideias que começaram com um 'e se eu tentasse isso?'.",
   quote: "Look at the light.",
   avatar: "",
+  statusWeather: "",
+  statusMood: "",
   statusNote: "",
   statusUpdatedAt: "",
   likesTitle: "Coisas que eu curto",
@@ -470,42 +472,64 @@ function applyMarkdownFormat(action) {
 // === POST-IT DE STATUS NA BARRA LATERAL ===
 function renderStatusPostit() {
   const card = document.getElementById("statusPostitCard");
+  const pillsEl = document.getElementById("statusMoodPills");
   const textEl = document.getElementById("statusNoteText");
   const dateEl = document.getElementById("statusNoteDate");
   if (!card || !textEl || !dateEl) return;
 
+  const weather = String(state.profile.statusWeather || "").trim();
+  const mood = String(state.profile.statusMood || "").trim();
   const note = String(state.profile.statusNote || "").trim();
   const updated = state.profile.statusUpdatedAt || "";
+  const hasAny = Boolean(weather || mood || note);
 
-  if (!note && !state.isOwner) {
+  if (!hasAny && !state.isOwner) {
     card.hidden = true;
     return;
   }
 
   card.hidden = false;
+
+  if (pillsEl) {
+    const badges = [];
+    if (weather) badges.push(`<span class="status-chip">☁ ${escapeHtml(weather)}</span>`);
+    if (mood) badges.push(`<span class="status-chip is-mood">♡ ${escapeHtml(mood)}</span>`);
+    pillsEl.innerHTML = badges.join("");
+    pillsEl.hidden = badges.length === 0;
+  }
+
   if (note) {
     textEl.textContent = note;
+    textEl.hidden = false;
     textEl.classList.remove("is-empty");
-    dateEl.textContent = updated ? `atualizado em ${formatDate(updated)}` : "";
-    dateEl.hidden = !updated;
-  } else {
-    textEl.textContent = "Clique em Editar para colar um post-it rápido aqui.";
+  } else if (!hasAny) {
+    textEl.textContent = "Clique em Editar para escrever seu clima e humor de hoje.";
+    textEl.hidden = false;
     textEl.classList.add("is-empty");
-    dateEl.hidden = true;
+  } else {
+    textEl.textContent = "";
+    textEl.hidden = true;
   }
+
+  dateEl.textContent = hasAny && updated ? `atualizado em ${formatDate(updated)}` : "";
+  dateEl.hidden = !hasAny || !updated;
 }
 
 function toggleStatusNoteEditor(open) {
   const viewEl = document.getElementById("statusNoteView");
   const formEl = document.getElementById("statusNoteForm");
+  const weatherEl = document.getElementById("statusWeatherInput");
+  const moodEl = document.getElementById("statusMoodInput");
   const inputEl = document.getElementById("statusNoteInput");
   if (!viewEl || !formEl || !inputEl) return;
 
   if (open) {
+    if (weatherEl) weatherEl.value = state.profile.statusWeather || "";
+    if (moodEl) moodEl.value = state.profile.statusMood || "";
     inputEl.value = state.profile.statusNote || "";
     viewEl.hidden = true;
     formEl.hidden = false;
-    inputEl.focus();
+    (weatherEl || inputEl).focus();
   } else {
     formEl.hidden = true;
     viewEl.hidden = false;
@@ -2726,13 +2750,15 @@ function bindEvents() {
   if (clearStatusBtn) {
     clearStatusBtn.addEventListener("click", async () => {
       if (!state.isOwner) return;
+      state.profile.statusWeather = "";
+      state.profile.statusMood = "";
       state.profile.statusNote = "";
       state.profile.statusUpdatedAt = "";
       const ok = await persistProfile();
       if (ok) {
         toggleStatusNoteEditor(false);
         renderStatusPostit();
-        showToast("Post-it removido.");
+        showToast("Clima & humor limpos.");
       }
     });
   }
@@ -2741,14 +2767,20 @@ function bindEvents() {
     statusForm.addEventListener("submit", async e => {
       e.preventDefault();
       if (!state.isOwner) return;
-      const val = document.getElementById("statusNoteInput").value.trim();
-      state.profile.statusNote = val;
-      state.profile.statusUpdatedAt = val ? getLocalTodayIso() : "";
+      const weather = (document.getElementById("statusWeatherInput")?.value || "").trim();
+      const mood = (document.getElementById("statusMoodInput")?.value || "").trim();
+      const note = (document.getElementById("statusNoteInput")?.value || "").trim();
+      const hasAny = Boolean(weather || mood || note);
+
+      state.profile.statusWeather = weather;
+      state.profile.statusMood = mood;
+      state.profile.statusNote = note;
+      state.profile.statusUpdatedAt = hasAny ? getLocalTodayIso() : "";
       const ok = await persistProfile();
       if (ok) {
         toggleStatusNoteEditor(false);
         renderStatusPostit();
-        showToast(val ? "Post-it colado na barra lateral!" : "Post-it removido.");
+        showToast(hasAny ? "Clima & humor atualizados!" : "Clima & humor removidos.");
       }
     });
   }
